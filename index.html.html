@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Bias Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: calm, practical audit tool for computer science students
+   IDEA: a pre-release audit sheet a developer ticks before shipping an ML model
+   PICTURE: the live checklist with a large readiness score
+   COLOUR and TYPE: white, ink #101418, one warm yellow slab behind the score, slate; Manrope
+   LAYOUT: tool first, then real cases, then quiz, then sources */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#4d5866,#a7b0bb);--line:light-dark(#dfe3e8,#2a323b);--card:light-dark(#f5f7f9,#161c22);--y:#ffd84a;--yi:#101418;--ok:light-dark(#17663a,#7fd49e);--bad:light-dark(#a8271b,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:72px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 10px;text-wrap:balance;font-weight:800}
+h3{font-size:19px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:17px;color:var(--mut)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;border-top:4px solid var(--ink);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--card)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;margin-top:22px;align-items:start}
+.score{background:var(--y);color:var(--yi);border-radius:10px;padding:22px;position:sticky;top:80px}
+.score .n{font-size:clamp(52px,8vw,76px);font-weight:800;line-height:1}
+.score .bar{height:12px;background:rgba(16,20,24,.15);border-radius:6px;margin:14px 0 10px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--yi);transition:width .35s}
+.score .stages{display:grid;gap:4px;font-size:14px;margin:12px 0 16px}
+.score .stages div{display:flex;justify-content:space-between}
+.stage{border-top:2px solid var(--ink);padding:16px 0 6px}
+.stage>.hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.stage .cnt{color:var(--mut);font-size:14px;white-space:nowrap}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item input{width:22px;height:22px;margin:2px 0 0;accent-color:#101418}
+.item label{font-weight:600;cursor:pointer}
+.item details{grid-column:2;color:var(--mut);font-size:15px}
+.item summary{cursor:pointer;color:var(--ink);font-size:14px;font-weight:600;padding:4px 0;min-height:32px;display:flex;align-items:center}
+button{font:inherit;font-weight:700;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:10px 16px;min-height:44px;cursor:pointer}
+button.ghost{background:transparent;color:inherit;border-color:currentColor}
+.score button{border-color:var(--yi);background:var(--yi);color:var(--y);width:100%;margin-top:6px}
+.score button.ghost{background:transparent;color:var(--yi)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.case{background:var(--card);border-radius:10px;padding:18px}
+.case .tag{display:inline-block;font-size:13px;font-weight:700;border:1.5px solid var(--ink);border-radius:20px;padding:2px 10px;margin-bottom:10px}
+.case .fig{font-size:30px;font-weight:800;line-height:1.1;margin:4px 0 8px}
+.case p{font-size:15px;color:var(--mut)}
+.case .src{font-size:13px}
+.quiz{max-width:760px;margin-top:20px}
+.q{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:22px}
+.q .num{font-size:14px;color:var(--mut);font-weight:600}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:600}
+.opts button:hover{border-color:var(--ink)}
+.opts button.right{border-color:var(--ok);color:var(--ok)}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.fb{font-size:15px;min-height:1em}
+.fb b{display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.stages3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:18px}
+.stages3 div{border-top:4px solid var(--ink);padding-top:10px}
+.stages3 p{font-size:15px;color:var(--mut)}
+ol.refs{padding-left:1.2em;font-size:15px}
+ol.refs li{margin-bottom:8px;overflow-wrap:anywhere}
+a{color:inherit}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.toast{min-height:1.4em;font-size:14px;margin-top:6px}
+@media(max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}.score{position:static;order:-1}}
+@media(prefers-reduced-motion:reduce){.score .bar i{transition:none}}
+</style>
+</head>
+<body>
+<nav class="scroll" aria-label="Ενότητες">
+  <a href="#checklist">Checklist</a><a href="#pigi">Από πού προέρχεται</a><a href="#cases">Πραγματικές περιπτώσεις</a><a href="#quiz">Κουίζ</a><a href="#sources">Πηγές</a>
+</nav>
+
+<section class="band" id="checklist"><div class="wrap">
+  <h1>AI Bias Checklist για developers</h1>
+  <p class="lead">Ένας γρήγορος έλεγχος για κάθε project μηχανικής μάθησης, πριν το μοντέλο φτάσει σε πραγματικούς ανθρώπους. Τσεκάρετε ό,τι έχετε ήδη κάνει. Πατήστε «Γιατί;» για να δείτε το πραγματικό πρόβλημα που αποτρέπει κάθε βήμα.</p>
+  <div class="tool">
+    <div id="stages"></div>
+    <aside class="score" aria-live="polite">
+      <div style="font-weight:700">Ετοιμότητα ελέγχου</div>
+      <div class="n" id="pct">0%</div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div id="done" style="font-size:15px">0 από 0 βήματα</div>
+      <div class="stages" id="perStage"></div>
+      <button id="copy">Αντιγραφή αναφοράς</button>
+      <button id="reset" class="ghost">Επαναφορά</button>
+      <div class="toast" id="toast"></div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band" id="pigi" style="background:var(--card)"><div class="wrap">
+  <h2>Η προκατάληψη μπαίνει σε τρία σημεία</h2>
+  <p class="lead">Δεν χρειάζεται κακή πρόθεση. Ένα μοντέλο με υψηλή συνολική ακρίβεια μπορεί να αδικεί συστηματικά μια ομάδα ανθρώπων (Mehrabi et al., 2021; Suresh &amp; Guttag, 2021).</p>
+  <div class="stages3">
+    <div><h3>Δεδομένα</h3><p>Δείγματα που δεν αντιπροσωπεύουν όλους, ιστορικές ανισότητες που «κληρονομεί» το σύνολο δεδομένων, λάθος ετικέτες.</p></div>
+    <div><h3>Σχεδιασμός</h3><p>Τι προβλέπει το μοντέλο, ποια χαρακτηριστικά χρησιμοποιεί, ποιες μετρικές μετράμε, και μεταβλητές-υποκατάστατα (proxies) που κρύβουν ευαίσθητα στοιχεία.</p></div>
+    <div><h3>Χρήση</h3><p>Εφαρμογή σε άλλο πληθυσμό ή πλαίσιο από αυτό για το οποίο σχεδιάστηκε, και τυφλή εμπιστοσύνη των ανθρώπων στο αποτέλεσμα.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="cases"><div class="wrap">
+  <h2>Τέσσερα πραγματικά περιστατικά</h2>
+  <p class="lead">Κάθε βήμα του checklist απαντά σε ένα πρόβλημα που έχει ήδη συμβεί.</p>
+  <div class="cases" id="caseList"></div>
+</div></section>
+
+<section class="band" id="quiz" style="background:var(--card)"><div class="wrap">
+  <h2>Κουίζ: βρες την προκατάληψη</h2>
+  <p class="lead">Έξι σύντομα σενάρια. Σε ποιο στάδιο μπήκε η προκατάληψη;</p>
+  <div class="quiz"><div class="q" id="q"></div></div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+  <h2>Πηγές (APA 7)</h2>
+  <ol class="refs">
+    <li>Angwin, J., Larson, J., Mattu, S., &amp; Kirchner, L. (2016, May 23). <i>Machine bias</i>. ProPublica. <a href="https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing">propublica.org</a></li>
+    <li>Bellamy, R. K. E., et al. (2019). AI Fairness 360: An extensible toolkit for detecting and mitigating algorithmic bias. <i>IBM Journal of Research and Development, 63</i>(4/5), 4:1–4:15. <a href="https://doi.org/10.1147/JRD.2019.2942287">doi.org/10.1147/JRD.2019.2942287</a></li>
+    <li>Buolamwini, J., &amp; Gebru, T. (2018). Gender Shades: Intersectional accuracy disparities in commercial gender classification. <i>Proceedings of Machine Learning Research, 81</i>, 77–91. <a href="https://proceedings.mlr.press/v81/buolamwini18a.html">proceedings.mlr.press</a></li>
+    <li>Dastin, J. (2018, October 10). Amazon scraps secret AI recruiting tool that showed bias against women. <i>Reuters</i>. <a href="https://www.reuters.com/article/idUSKCN1MK08G">reuters.com</a></li>
+    <li>Mehrabi, N., Morstatter, F., Saxena, N., Lerman, K., &amp; Galstyan, A. (2021). A survey on bias and fairness in machine learning. <i>ACM Computing Surveys, 54</i>(6), Article 115. <a href="https://doi.org/10.1145/3457607">doi.org/10.1145/3457607</a></li>
+    <li>Obermeyer, Z., Powers, B., Vogeli, C., &amp; Mullainathan, S. (2019). Dissecting racial bias in an algorithm used to manage the health of populations. <i>Science, 366</i>(6464), 447–453. <a href="https://doi.org/10.1126/science.aax2342">doi.org/10.1126/science.aax2342</a></li>
+    <li>Regulation (EU) 2024/1689 (Artificial Intelligence Act). (2024). <i>Official Journal of the European Union</i>. <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">eur-lex.europa.eu</a></li>
+    <li>Suresh, H., &amp; Guttag, J. (2021). A framework for understanding sources of harm throughout the machine learning life cycle. In <i>EAAMO '21</i> (Article 17). ACM. <a href="https://doi.org/10.1145/3465416.3483305">doi.org/10.1145/3465416.3483305</a></li>
+  </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Ομάδα 4 · Γεώργιος Ντόβας (230093), Αθανάσιος Γουναρίδης (230066) · Δημοκρίτειο Πανεπιστήμιο Θράκης, Τμήμα Πληροφορικής, Καβάλα · 107ΓΥΚ Ψηφιακές και Ήπιες Δεξιότητες, 2026-27
+</div></footer>
+
+<script>
+{
+const STAGES=[
+ {id:'d',name:'Δεδομένα',items:[
+  ['Έλεγξα ποιες ομάδες ανθρώπων υπάρχουν στο σύνολο δεδομένων και σε ποιο ποσοστό.','Τα συστήματα που εξέτασαν οι Buolamwini και Gebru (2018) είχαν σφάλμα έως περίπου 35% για γυναίκες με σκουρόχρωμο δέρμα, κάτω από 1% για άνδρες με ανοιχτόχρωμο. Οι υποεκπροσωπούμενες ομάδες «χάνονται» στη συνολική ακρίβεια.'],
+  ['Αναρωτήθηκα αν τα ιστορικά δεδομένα κουβαλούν ανισότητες του παρελθόντος.','Το εργαλείο προσλήψεων της Amazon εκπαιδεύτηκε σε βιογραφικά κυρίως ανδρών και έμαθε να υποβαθμίζει τη λέξη «women\'s» (Dastin, 2018).'],
+  ['Έλεγξα την ποιότητα των ετικετών (labels) και ποιος τις έβαλε.','Λάθος ή μεροληπτικές ετικέτες μεταφέρουν τη μεροληψία του ανθρώπου που τις έβαλε κατευθείαν στο μοντέλο (Mehrabi et al., 2021).'],
+  ['Τεκμηρίωσα από πού προέρχονται τα δεδομένα και για ποιον πληθυσμό ισχύουν.','Ο Κανονισμός (ΕΕ) 2024/1689 ζητά για συστήματα υψηλού κινδύνου διαχείριση δεδομένων που περιλαμβάνει εξέταση για πιθανή προκατάληψη.']]},
+ {id:'m',name:'Σχεδιασμός μοντέλου',items:[
+  ['Βεβαιώθηκα ότι ο στόχος πρόβλεψης μετρά πραγματικά αυτό που με ενδιαφέρει.','Ο αλγόριθμος υγείας που μελέτησαν οι Obermeyer et al. (2019) πρόβλεπε κόστος αντί για ανάγκη φροντίδας, και έτσι υποτιμούσε τους μαύρους ασθενείς.'],
+  ['Έψαξα για μεταβλητές-υποκατάστατα (proxies) ευαίσθητων χαρακτηριστικών.','Ταχυδρομικός κώδικας, σχολείο ή λέξεις στο βιογραφικό μπορούν να «προδίδουν» φυλή ή φύλο ακόμη κι αν αφαιρέσουμε τις αντίστοιχες στήλες.'],
+  ['Επέλεξα και έγραψα ρητά ποιον ορισμό δικαιοσύνης χρησιμοποιώ.','Στην υπόθεση COMPAS διαφορετικοί ορισμοί δικαιοσύνης οδήγησαν σε αντίθετα συμπεράσματα (Angwin et al., 2016· Mehrabi et al., 2021).'],
+  ['Εξέτασα τεχνικές μετριασμού πριν, κατά ή μετά την εκπαίδευση.','Π.χ. στάθμιση δεδομένων, περιορισμοί δικαιοσύνης, προσαρμογή ορίων απόφασης. Το AI Fairness 360 προσφέρει έτοιμες υλοποιήσεις (Bellamy et al., 2019).']]},
+ {id:'e',name:'Αξιολόγηση',items:[
+  ['Μέτρησα την απόδοση χωριστά για κάθε υποομάδα, όχι μόνο συνολικά.','Αυτή η απλή αλλαγή ήταν που αποκάλυψε τις διαφορές στη μελέτη Gender Shades (Buolamwini & Gebru, 2018).'],
+  ['Σύγκρινα ψευδώς θετικά και ψευδώς αρνητικά ανά ομάδα.','Στο COMPAS οι μαύροι κατηγορούμενοι που δεν υποτροπίασαν χαρακτηρίζονταν πιο συχνά λανθασμένα ως υψηλού κινδύνου (Angwin et al., 2016).'],
+  ['Χρησιμοποίησα εργαλείο μέτρησης δικαιοσύνης (π.χ. AI Fairness 360).','Οι μετρικές δικαιοσύνης κάνουν το πρόβλημα ορατό με αριθμούς που μπορούν να συζητηθούν (Bellamy et al., 2019).']]},
+ {id:'u',name:'Χρήση',items:[
+  ['Έγραψα για ποιον πληθυσμό και ποιο πλαίσιο είναι κατάλληλο το μοντέλο.','Η βλάβη προκύπτει συχνά όταν ένα μοντέλο εφαρμόζεται σε άλλο πλαίσιο από αυτό για το οποίο σχεδιάστηκε (Suresh & Guttag, 2021).'],
+  ['Υπάρχει άνθρωπος που ελέγχει τις αποφάσεις με σημαντικές συνέπειες.','Η ανθρώπινη εποπτεία είναι απαίτηση για τα συστήματα υψηλού κινδύνου στον Κανονισμό (ΕΕ) 2024/1689.'],
+  ['Οι χρήστες μπορούν να αμφισβητήσουν ένα αποτέλεσμα και να το αναφέρουν.','Χωρίς τρόπο αναφοράς, τα λάθη εις βάρος μιας ομάδας μένουν αόρατα σε όσους συντηρούν το σύστημα.'],
+  ['Προγραμμάτισα επανέλεγχο μετά από κάθε αλλαγή δεδομένων ή μοντέλου.','Ο πληθυσμός και τα δεδομένα αλλάζουν. Ο έλεγχος δεν γίνεται μία φορά.']]}
+];
+const CASES=[
+ ['Αναγνώριση προσώπου','έως 35% vs <1%','Σφάλμα ταξινόμησης φύλου για γυναίκες με σκουρόχρωμο δέρμα έναντι ανδρών με ανοιχτόχρωμο, σε εμπορικά συστήματα.','Buolamwini & Gebru, 2018'],
+ ['Υγεία','κόστος ≠ ανάγκη','Ο αλγόριθμος προέβλεπε το κόστος περίθαλψης. Μαύροι ασθενείς με την ίδια βαθμολογία ήταν στην πράξη σοβαρότερα άρρωστοι.','Obermeyer et al., 2019'],
+ ['Δικαιοσύνη','COMPAS','Περισσότερα λανθασμένα «υψηλού κινδύνου» για μαύρους κατηγορούμενους που δεν διέπραξαν νέο αδίκημα.','Angwin et al., 2016'],
+ ['Πρόσληψη','«women\'s»','Εργαλείο αξιολόγησης βιογραφικών έμαθε από δέκα χρόνια ανδροκρατούμενων δεδομένων και εγκαταλείφθηκε.','Dastin, 2018']
+];
+const QUIZ=[
+ ['Ένα μοντέλο αναγνώρισης ομιλίας εκπαιδεύτηκε σχεδόν μόνο με ηχογραφήσεις από Αθηναίους. Κάνει πολλά λάθη με ομιλητές από την Κρήτη και την Κύπρο.',0,'Το δείγμα δεν αντιπροσωπεύει όλους τους χρήστες. Λύση: συλλογή πιο αντιπροσωπευτικών δεδομένων και μέτρηση απόδοσης ανά διάλεκτο.'],
+ ['Μια τράπεζα προβλέπει «αξιοπιστία πελάτη» και χρησιμοποιεί τον ταχυδρομικό κώδικα, αν και έχει αφαιρέσει την εθνικότητα.',1,'Ο ταχυδρομικός κώδικας μπορεί να λειτουργεί ως υποκατάστατο (proxy) ευαίσθητων χαρακτηριστικών. Είναι επιλογή σχεδιασμού.'],
+ ['Ένα εργαλείο φτιάχτηκε για αξιολόγηση ενηλίκων. Ένα σχολείο αρχίζει να το χρησιμοποιεί για μαθητές 14 ετών.',2,'Το σύστημα εφαρμόζεται σε πληθυσμό για τον οποίο δεν σχεδιάστηκε (Suresh & Guttag, 2021).'],
+ ['Ένα σύστημα επιλογής ασθενών για επιπλέον φροντίδα προβλέπει πόσα θα ξοδέψει κάθε ασθενής τον επόμενο χρόνο.',1,'Το κόστος δεν είναι το ίδιο με την ανάγκη. Είναι η περίπτωση των Obermeyer et al. (2019).'],
+ ['Οι υπάλληλοι αποδέχονται πάντα την πρόταση του αλγορίθμου, γιατί «ο υπολογιστής δεν κάνει λάθη».',2,'Υπερβολική εμπιστοσύνη στο αποτέλεσμα (automation bias). Χρειάζεται εκπαίδευση και πραγματική ανθρώπινη εποπτεία.'],
+ ['Ένα μοντέλο προσλήψεων εκπαιδεύτηκε στις προσλήψεις των τελευταίων δέκα ετών μιας εταιρείας με 85% άνδρες μηχανικούς.',0,'Τα ιστορικά δεδομένα κουβαλούν την ανισότητα του παρελθόντος, όπως στην περίπτωση της Amazon (Dastin, 2018).']
+];
+const OPTS=['Δεδομένα','Σχεδιασμός','Χρήση'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state={};
+try{state=JSON.parse(localStorage.getItem('aibias-check')||'{}')||{}}catch(e){state={}}
+const save=()=>{try{localStorage.setItem('aibias-check',JSON.stringify(state))}catch(e){}};
+const host=document.getElementById('stages');
+host.innerHTML=STAGES.map(s=>`<div class="stage"><div class="hd"><h3>${esc(s.name)}</h3><span class="cnt" id="c-${s.id}"></span></div>${s.items.map((it,i)=>{const k=s.id+i;return `<div class="item"><input type="checkbox" id="k-${k}" data-k="${k}"><label for="k-${k}">${esc(it[0])}</label><details><summary>Γιατί;</summary>${esc(it[1])}</details></div>`}).join('')}</div>`).join('');
+const render=()=>{let tot=0,dn=0;const per=STAGES.map(s=>{const d=s.items.filter((_,i)=>state[s.id+i]).length;tot+=s.items.length;dn+=d;document.getElementById('c-'+s.id).textContent=d+' / '+s.items.length;return `<div><span>${esc(s.name)}</span><b>${d}/${s.items.length}</b></div>`});
+ const p=Math.round(dn/tot*100);document.getElementById('pct').textContent=p+'%';document.getElementById('barfill').style.width=p+'%';
+ document.getElementById('done').textContent=dn+' από '+tot+' βήματα';document.getElementById('perStage').innerHTML=per.join('')};
+host.querySelectorAll('input').forEach(b=>{b.checked=!!state[b.dataset.k];b.addEventListener('change',()=>{state[b.dataset.k]=b.checked;save();render()})});
+render();
+const toast=t=>{const el=document.getElementById('toast');el.textContent=t;setTimeout(()=>{el.textContent=''},3000)};
+document.getElementById('reset').addEventListener('click',()=>{state={};save();host.querySelectorAll('input').forEach(b=>b.checked=false);render();toast('Ο έλεγχος μηδενίστηκε.')});
+document.getElementById('copy').addEventListener('click',async()=>{const lines=['AI Bias Checklist – αναφορά ελέγχου',''];STAGES.forEach(s=>{lines.push(s.name+':');s.items.forEach((it,i)=>lines.push((state[s.id+i]?'[x] ':'[ ] ')+it[0]));lines.push('')});lines.push('Ετοιμότητα: '+document.getElementById('pct').textContent);
+ try{await navigator.clipboard.writeText(lines.join('\n'));toast('Αντιγράφηκε. Επικολλήστε το στο README του project.')}catch(e){toast('Η αντιγραφή δεν επιτράπηκε από τον browser.')}});
+document.getElementById('caseList').innerHTML=CASES.map(c=>`<article class="case"><span class="tag">${esc(c[0])}</span><div class="fig">${esc(c[1])}</div><p>${esc(c[2])}</p><div class="src">${esc(c[3])}</div></article>`).join('');
+let qi=0,score=0,answered=false;const qel=document.getElementById('q');
+const showQ=()=>{answered=false;if(qi>=QUIZ.length){qel.innerHTML=`<div class="num">Τέλος</div><h3 style="font-size:26px;margin:8px 0">${score} / ${QUIZ.length} σωστές</h3><p>${score>=5?'Πολύ καλά. Ξέρετε πού να ψάξετε.':score>=3?'Καλή αρχή. Ξαναδείτε τα τρία σημεία εισόδου της προκατάληψης.':'Ξαναδιαβάστε την ενότητα «Από πού προέρχεται» και δοκιμάστε πάλι.'}</p><button id="again">Ξανά από την αρχή</button>`;document.getElementById('again').addEventListener('click',()=>{qi=0;score=0;showQ()});return}
+ const q=QUIZ[qi];qel.innerHTML=`<div class="num">Σενάριο ${qi+1} από ${QUIZ.length}</div><p style="font-size:17px;font-weight:600;margin-top:8px">${esc(q[0])}</p><div class="opts">${OPTS.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div class="row" style="margin-top:14px"><span style="color:var(--mut);font-size:14px" id="sc">Σκορ: ${score}</span><button id="next" class="ghost" hidden>Επόμενο</button></div>`;
+ qel.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{if(answered)return;answered=true;const i=+b.dataset.i,ok=i===q[1];if(ok)score++;
+  qel.querySelectorAll('.opts button').forEach(x=>{if(+x.dataset.i===q[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  document.getElementById('fb').innerHTML=`<b>${ok?'Σωστά.':'Όχι ακριβώς. Σωστό: '+esc(OPTS[q[1]])+'.'}</b>${esc(q[2])}`;document.getElementById('sc').textContent='Σκορ: '+score;const n=document.getElementById('next');n.hidden=false;n.focus()}));
+ document.getElementById('next').addEventListener('click',()=>{qi++;showQ()})};
+showQ();
+}
+</script>
+</body>
+</html>
