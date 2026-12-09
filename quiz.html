@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Κουίζ AI Bias Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: quick, friendly classroom quiz on a phone
+   IDEA: a pocket version of the AI Bias Checklist, one question per card
+   PICTURE: the question card itself, with a yellow progress strip and big answer buttons
+   COLOUR and TYPE: white, ink #101418, warm yellow #ffd84a for progress and score; Manrope
+   LAYOUT: one column, max 560px, header, card, footer link */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#4d5866,#a7b0bb);--line:light-dark(#dfe3e8,#2a323b);--card:light-dark(#f5f7f9,#161c22);--y:#ffd84a;--ok:light-dark(#17663a,#7fd49e);--bad:light-dark(#a8271b,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.tag{background:var(--y);color:#101418;font-weight:800;font-size:14px;border-radius:20px;padding:4px 12px}
+.step{color:var(--mut);font-size:14px;font-weight:600}
+h1{font-size:30px;line-height:1.1;margin:6px 0 8px;font-weight:800;text-wrap:balance}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 18px}
+.bar i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+.card{background:var(--card);border-radius:14px;padding:20px}
+.q{font-size:19px;font-weight:700;margin:0 0 6px}
+.hint{color:var(--mut);font-size:15px;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+button{font:inherit;font-weight:700;border-radius:10px;min-height:52px;padding:12px 14px;cursor:pointer;width:100%}
+.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left}
+.opts button.right{border-color:var(--ok);color:var(--ok)}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:14px;font-size:16px}
+.fb b{display:block;margin-bottom:4px}
+.fb .src{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.next{margin-top:16px;background:#101418;color:var(--y);border:0}
+:root[data-theme=dark] .next{background:var(--y);color:#101418}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .next{background:var(--y);color:#101418}}
+.score{font-size:64px;font-weight:800;line-height:1;margin:8px 0}
+.res{background:var(--y);color:#101418;border-radius:14px;padding:22px}
+.res p{margin:8px 0 0}
+a{color:inherit;font-weight:700}
+.foot{margin-top:22px;color:var(--mut);font-size:14px}
+button:focus-visible,a:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span class="tag">AI Bias Checklist</span><span class="step" id="step"></span></div>
+  <h1>Ποιο βήμα θα το είχε σώσει;</h1>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="box"></div>
+  <p class="foot">Ομάδα 4 · Τμήμα Πληροφορικής ΔΠΘ · <a href="./">Όλο το checklist</a></p>
+</main>
+<script>
+{
+const Q=[
+ ['Ένα σύστημα αναγνώρισης προσώπου έχει 95% συνολική ακρίβεια. Ποιο βήμα θα έδειχνε ότι αποτυγχάνει σε μια ομάδα ανθρώπων;',
+  ['Περισσότερη εκπαίδευση του μοντέλου','Μέτρηση της απόδοσης χωριστά για κάθε υποομάδα','Αφαίρεση της στήλης «φύλο»','Καλύτερη κάμερα'],1,
+  'Η συνολική ακρίβεια κρύβει τις υποομάδες. Σε εμπορικά συστήματα το σφάλμα έφτανε περίπου 35% για γυναίκες με σκουρόχρωμο δέρμα, κάτω από 1% για άνδρες με ανοιχτόχρωμο.','Buolamwini & Gebru, 2018'],
+ ['Ένα νοσοκομείο διαλέγει ποιοι ασθενείς θα πάρουν επιπλέον φροντίδα με βάση πόσα χρήματα ξόδεψαν πέρσι. Τι πρέπει να ελέγξει;',
+  ['Αν ο στόχος πρόβλεψης μετρά αυτό που μας ενδιαφέρει','Αν τα δεδομένα είναι αρκετά πολλά','Αν το μοντέλο είναι γρήγορο','Τίποτα, το κόστος δείχνει την ανάγκη'],0,
+  'Το κόστος δεν είναι το ίδιο με την ανάγκη. Έτσι ένας πραγματικός αλγόριθμος υποτιμούσε τους μαύρους ασθενείς.','Obermeyer et al., 2019'],
+ ['Μια τράπεζα έσβησε τη στήλη «εθνικότητα» από τα δεδομένα, αλλά κράτησε τον ταχυδρομικό κώδικα. Είναι αρκετό;',
+  ['Ναι, χωρίς τη στήλη δεν υπάρχει προκατάληψη','Όχι, ο ταχυδρομικός κώδικας μπορεί να «προδίδει» την εθνικότητα (proxy)','Ναι, αν το μοντέλο έχει υψηλή ακρίβεια'],1,
+  'Μια μεταβλητή-υποκατάστατο (proxy) μπορεί να φέρει πίσω την πληροφορία που σβήσαμε. Βήμα του checklist: «Έψαξα για proxies».','Mehrabi et al., 2021'],
+ ['Μια εταιρεία εκπαιδεύει μοντέλο προσλήψεων με τις προσλήψεις των τελευταίων 10 ετών, όπου το 85% ήταν άνδρες. Ποιο βήμα λείπει;',
+  ['Έλεγχος αν τα ιστορικά δεδομένα κουβαλούν ανισότητες','Περισσότερα βιογραφικά από τους ίδιους ανθρώπους','Γρηγορότερος υπολογιστής','Χρήση πιο σύγχρονου αλγορίθμου'],0,
+  'Το μοντέλο μαθαίνει την ανισότητα του παρελθόντος. Το εργαλείο της Amazon έμαθε να υποβαθμίζει τη λέξη «women’s» και εγκαταλείφθηκε.','Dastin, 2018'],
+ ['Οι υπάλληλοι ενός δήμου αποδέχονται πάντα την πρόταση του αλγορίθμου, γιατί «ο υπολογιστής δεν κάνει λάθη». Ποιο βήμα λείπει;',
+  ['Μεγαλύτερο σύνολο δεδομένων','Πραγματική ανθρώπινη εποπτεία στις σημαντικές αποφάσεις','Συχνότερη ενημέρωση του λογισμικού'],1,
+  'Η τυφλή εμπιστοσύνη στο σύστημα (automation bias) είναι προκατάληψη στη χρήση. Ο AI Act ζητά ανθρώπινη εποπτεία για τα συστήματα υψηλού κινδύνου.','Κανονισμός (ΕΕ) 2024/1689']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const box=document.getElementById('box'),step=document.getElementById('step'),fill=document.getElementById('fill');
+let i=0,score=0,done=false;
+const show=()=>{
+ fill.style.width=(i/Q.length*100)+'%';
+ if(i>=Q.length){
+  step.textContent='Τέλος';
+  const msg=score===Q.length?'Τέλεια! Είσαι έτοιμος/η να ελέγξεις το δικό σου μοντέλο.':score>=3?'Πολύ καλά! Ξέρεις πού να ψάξεις την προκατάληψη.':'Καλή αρχή. Ρίξε μια ματιά στο πλήρες checklist.';
+  box.innerHTML=`<div class="res"><div style="font-weight:700">Το σκορ σου</div><div class="score">${score}/${Q.length}</div><p>${esc(msg)}</p></div><button class="next" id="again">Ξανά από την αρχή</button><p class="foot" style="margin-top:14px"><a href="./">Δες όλο το checklist των 15 βημάτων →</a></p>`;
+  document.getElementById('again').addEventListener('click',()=>{i=0;score=0;show()});return}
+ done=false;const q=Q[i];step.textContent=`Ερώτηση ${i+1} από ${Q.length}`;
+ box.innerHTML=`<div class="card"><p class="q">${esc(q[0])}</p><p class="hint">Διάλεξε μία απάντηση.</p><div class="opts">${q[1].map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div></div>`;
+ box.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{
+  if(done)return;done=true;const k=+b.dataset.k,ok=k===q[2];if(ok)score++;
+  box.querySelectorAll('.opts button').forEach(x=>{if(+x.dataset.k===q[2])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  const fb=document.getElementById('fb');
+  fb.innerHTML=`<b>${ok?'Σωστά!':'Όχι ακριβώς.'}</b>${esc(q[3])}<span class="src">Πηγή: ${esc(q[4])}</span><button class="next" id="next">${i===Q.length-1?'Δες το σκορ σου':'Επόμενη ερώτηση'}</button>`;
+  document.getElementById('next').addEventListener('click',()=>{i++;show();window.scrollTo(0,0)});
+ }));
+};
+show();
+}
+</script>
+</body>
+</html>
